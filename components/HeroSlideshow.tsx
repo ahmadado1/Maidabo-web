@@ -9,15 +9,34 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type Slide = { src: string; alt: string };
 
 const INTERVAL_MS = 4000; // time each photo stays before sliding to the next
+// How many photos show side by side: 1 on phones, PER_VIEW_WIDE from 640px wide.
+// (The photos are tall, so 2 or 3 side by side crop much less than one stretched across the screen.)
+const PER_VIEW_WIDE = 2;
 
 export default function HeroSlideshow({ slides }: { slides: readonly Slide[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [perView, setPerView] = useState(1);
   const startX = useRef<number | null>(null);
   const count = slides.length;
+  // Positions: the row can move until the last photo reaches the right edge, then starts again.
+  const positions = Math.max(1, count - perView + 1);
 
-  const go = useCallback((next: number) => setIndex(((next % count) + count) % count), [count]);
+  const go = useCallback((next: number) => setIndex(((next % positions) + positions) % positions), [positions]);
+
+  // 1 photo on phones, PER_VIEW_WIDE side by side on wider screens.
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 640px)");
+    const update = () => setPerView(media.matches ? Math.min(PER_VIEW_WIDE, count) : 1);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [count]);
+  // Screen size changed: keep the position valid.
+  useEffect(() => {
+    setIndex((i) => Math.min(i, positions - 1));
+  }, [positions]);
 
   // Respect the system "reduce motion" setting.
   useEffect(() => {
@@ -30,10 +49,10 @@ export default function HeroSlideshow({ slides }: { slides: readonly Slide[] }) 
 
   // Next photo every few seconds (restarts after each manual move).
   useEffect(() => {
-    if (paused || reduceMotion || count < 2) return;
+    if (paused || reduceMotion || positions < 2) return;
     const timer = setTimeout(() => go(index + 1), INTERVAL_MS);
     return () => clearTimeout(timer);
-  }, [index, paused, reduceMotion, count, go]);
+  }, [index, paused, reduceMotion, positions, go]);
 
   return (
     <div
@@ -56,15 +75,16 @@ export default function HeroSlideshow({ slides }: { slides: readonly Slide[] }) 
       <div
         className="flex h-full w-full"
         style={{
-          transform: `translateX(-${index * 100}%)`,
+          transform: `translateX(-${(index * 100) / perView}%)`,
           transition: reduceMotion ? "none" : "transform 900ms cubic-bezier(0.65, 0, 0.35, 1)",
         }}
       >
         {slides.map((slide, i) => (
           <div
             key={slide.src}
-            className="relative h-full w-full shrink-0"
-            aria-hidden={i !== index}
+            className="relative h-full shrink-0 border-r border-navy-deep/40 last:border-r-0"
+            style={{ width: `${100 / perView}%` }}
+            aria-hidden={i < index || i >= index + perView}
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${count}`}
           >
@@ -74,7 +94,7 @@ export default function HeroSlideshow({ slides }: { slides: readonly Slide[] }) 
               fill
               priority={i === 0}
               draggable={false}
-              className="select-none object-cover object-[center_22%]"
+              className="select-none object-cover object-[center_25%]"
               sizes="100vw"
             />
           </div>
@@ -82,7 +102,7 @@ export default function HeroSlideshow({ slides }: { slides: readonly Slide[] }) 
       </div>
 
       {/* Arrows (larger screens) and dots, above the dark overlay */}
-      {count > 1 ? (
+      {positions > 1 ? (
         <>
           <button
             type="button"
@@ -101,9 +121,9 @@ export default function HeroSlideshow({ slides }: { slides: readonly Slide[] }) 
             ›
           </button>
           <div className="absolute bottom-5 right-5 z-20 flex gap-2 sm:bottom-8 sm:right-8">
-            {slides.map((slide, i) => (
+            {Array.from({ length: positions }, (_, i) => (
               <button
-                key={slide.src}
+                key={i}
                 type="button"
                 onClick={() => go(i)}
                 aria-label={`Show photo ${i + 1}`}
