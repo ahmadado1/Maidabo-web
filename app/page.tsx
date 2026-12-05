@@ -3,9 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import DonateCta from "@/components/DonateCta";
 import FadeIn from "@/components/FadeIn";
+import HeroSlideshow from "@/components/HeroSlideshow";
 import {
   GALLERY,
   HOME_HERO_IMAGE,
+  HOME_HERO_SLIDES,
   IMPACT_STATS,
   PROGRAMS,
   SITE,
@@ -33,17 +35,12 @@ export default function HomePage() {
     <>
       {/* Hero — full-bleed people photography */}
       <section className="relative min-h-[85dvh] overflow-hidden sm:min-h-[92vh]">
-        <Image
-          src={HOME_HERO_IMAGE.src}
-          alt={HOME_HERO_IMAGE.alt}
-          fill
-          priority
-          className="object-cover object-[center_20%]"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy-deep/55 to-navy-deep/25 sm:bg-gradient-to-r sm:from-navy-deep/80 sm:via-navy-deep/55 sm:to-transparent" />
+        {/* Photos sliding to the left every few seconds (swipe / arrows / dots too) */}
+        <HeroSlideshow slides={HOME_HERO_SLIDES} />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy-deep/55 to-navy-deep/25 sm:bg-gradient-to-r sm:from-navy-deep/80 sm:via-navy-deep/55 sm:to-transparent" />
 
-        <div className="container-page relative flex min-h-[85dvh] flex-col justify-end pb-12 pt-24 sm:min-h-[92vh] sm:pb-24 sm:pt-28">
+        {/* Text over the photos: lets swipes pass through to the slideshow, except on the buttons */}
+        <div className="container-page pointer-events-none relative z-10 flex min-h-[85dvh] flex-col justify-end pb-12 pt-24 sm:min-h-[92vh] sm:pb-24 sm:pt-28">
           <div className="max-w-2xl">
             <p className="font-serif text-2xl font-semibold tracking-tight text-sun sm:text-4xl md:text-5xl">
               {SITE.name}
@@ -54,7 +51,7 @@ export default function HomePage() {
             <p className="mt-4 max-w-xl text-base leading-relaxed text-white/90 sm:mt-5 sm:text-xl">
               {SITE.mission}
             </p>
-            <div className="mt-7 flex w-full max-w-sm flex-col gap-3 sm:mt-8 sm:max-w-none sm:flex-row sm:flex-wrap sm:gap-4">
+            <div className="pointer-events-auto mt-7 flex w-full max-w-sm flex-col gap-3 sm:mt-8 sm:max-w-none sm:flex-row sm:flex-wrap sm:gap-4">
               <Link href="/donate" className="btn-sun">
                 Donate
               </Link>

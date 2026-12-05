@@ -194,7 +194,14 @@ export const GALLERY: GalleryItem[] = [
   },
 ];
 
-export const HOME_HERO_IMAGE = {
-  src: "/pic/maidabopic/image23.jpeg",
-  alt: "Women and a mother holding her child, gathered together at a Maidabo Foundation food distribution",
-} as const;
+/** Home page slideshow (slides left on its own every few seconds). The first one is also the share image. */
+export const HOME_HERO_SLIDES = [
+  { src: "/pic/maidabopic/image1.jpeg", alt: "Maidabo Foundation handing out food to women at a distribution" },
+  { src: "/pic/maidabopic/image8.jpeg", alt: "Women receiving food supplies from Maidabo Foundation" },
+  { src: "/pic/maidabopic/image17.jpeg", alt: "A woman receiving a food package from Maidabo Foundation" },
+  { src: "/pic/maidabopic/image21.jpeg", alt: "Women with their food supplies at a Maidabo Foundation distribution" },
+  { src: "/pic/maidabopic/image34.jpeg", alt: "Beneficiaries standing with bags of rice and supplies" },
+  { src: "/pic/maidabopic/WhatsApp Image 2025-10-09 at 15.52.54 (2).jpeg", alt: "Maidabo Foundation team with a beneficiary and her food package" },
+] as const;
+
+export const HOME_HERO_IMAGE = HOME_HERO_SLIDES[0];
