@@ -195,6 +195,6 @@ export const GALLERY: GalleryItem[] = [
 ];
 
 export const HOME_HERO_IMAGE = {
-  src: "/pic/IMG_0002.JPG",
-  alt: "Five women in colourful hijabs standing together, representing the communities Maidabo Foundation serves",
+  src: "/pic/maidabopic/image23.jpeg",
+  alt: "Women and a mother holding her child, gathered together at a Maidabo Foundation food distribution",
 } as const;

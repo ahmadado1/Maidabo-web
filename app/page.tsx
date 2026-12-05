@@ -38,7 +38,7 @@ export default function HomePage() {
           alt={HOME_HERO_IMAGE.alt}
           fill
           priority
-          className="object-cover object-[center_30%]"
+          className="object-cover object-[center_20%]"
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy-deep/55 to-navy-deep/25 sm:bg-gradient-to-r sm:from-navy-deep/80 sm:via-navy-deep/55 sm:to-transparent" />
